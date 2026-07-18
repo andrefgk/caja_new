@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:caja/theme/app_theme.dart'; // Ajusta "caja" al nombre de tu paquete
 import 'package:intl/date_symbol_data_local.dart';
-//import 'package:caja/screens/login_screen.dart'; 
-import 'package:caja/screens/caja_home_screen.dart';
-//import 'package:caja/screens/register_screen.dart';// <--- Nueva importación
+import 'package:firebase_core/firebase_core.dart'; // <--- Importación de Firebase
+import 'firebase_options.dart'; // <--- Archivo generado por flutterfire
+import 'package:caja/theme/app_theme.dart'; 
+import 'package:caja/screens/main_app_shell.dart'; 
+import 'package:caja/screens/auth_gate.dart';
 
 void main() async {
-  // 2. Asegura que Flutter esté listo antes de ejecutar código asíncrono
   WidgetsFlutterBinding.ensureInitialized(); 
   
-  // 3. Inicializa el formato de fechas en español de Perú
+  // Inicializamos Firebase
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  
   await initializeDateFormatting('es_PE', null); 
 
   runApp(const MainApp());
@@ -24,7 +28,7 @@ class MainApp extends StatelessWidget {
       title: 'Caja App',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const CajaHomeScreen(), // <--- Cargamos el nuevo Login
+      home: const AuthGate(), // <--- Firebase ahora decide qué pantalla mostrar
     );
   }
 }

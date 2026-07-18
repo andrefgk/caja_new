@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "911212508634",
+    "project_id": "cajanew-a4ce6",
+    "storage_bucket": "cajanew-a4ce6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:911212508634:android:79bc3e709064a4c94dfce3",
+        "android_client_info": {
+          "package_name": "com.example.caja"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "911212508634-n0h2ti1vnjbcub11ekid6t2kgcj2s398.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAKPD8xDPMlTN-iK9_XkOuHuQLJyaP8EgE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "911212508634-n0h2ti1vnjbcub11ekid6t2kgcj2s398.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "911212508634-jtq5u8q41bj3dk50rf6tp5lp9qq48rau.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.caja"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'resumen_screen.dart';
+import '../services/auth_service.dart';
 
 class CuentaItem {
   String nombre;
@@ -24,13 +25,13 @@ class CajaHomeScreen extends StatefulWidget {
 }
 
 class _CajaHomeScreenState extends State<CajaHomeScreen> {
-  // Saldo del sistema ahora es editable
-  double _saldoSistema = 12450.00;
+  // 1. INICIAMOS TODO EN CERO
+  double _saldoSistema = 0.0;
 
   final List<CuentaItem> _cuentas = [
-    CuentaItem(nombre: 'Efectivo en Caja', subtipo: 'Billetes y monedas', monto: 4200.00, icono: Icons.payments),
-    CuentaItem(nombre: 'Banco Principal', subtipo: 'Transferencias', monto: 6100.00, icono: Icons.account_balance),
-    CuentaItem(nombre: 'Terminal POS', subtipo: 'Tarjetas', monto: 2150.00, icono: Icons.point_of_sale),
+    CuentaItem(nombre: 'Efectivo en Caja', subtipo: 'Billetes y monedas', monto: 0.0, icono: Icons.payments),
+    CuentaItem(nombre: 'Banco Principal', subtipo: 'Transferencias', monto: 0.0, icono: Icons.account_balance),
+    CuentaItem(nombre: 'Terminal POS', subtipo: 'Tarjetas', monto: 0.0, icono: Icons.point_of_sale),
   ];
 
   double get _totalFisico {
@@ -41,13 +42,14 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
     return _totalFisico - _saldoSistema;
   }
 
-  // Diálogo genérico con teclado numérico para editar cualquier monto
   void _mostrarTecladoNumerico({
     required String titulo,
     required double valorActual,
     required ValueChanged<double> onGuardar,
   }) {
-    final controller = TextEditingController(text: valorActual.toStringAsFixed(2));
+    // Si es 0.0, mostramos el campo vacío para que sea más rápido tipear
+    final textoInicial = valorActual == 0.0 ? '' : valorActual.toStringAsFixed(2);
+    final controller = TextEditingController(text: textoInicial);
 
     showDialog(
       context: context,
@@ -70,7 +72,7 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
           ),
           ElevatedButton(
             onPressed: () {
-              final nuevoMonto = double.tryParse(controller.text) ?? valorActual;
+              final nuevoMonto = double.tryParse(controller.text) ?? 0.0; // Si lo dejan vacío, es 0
               onGuardar(nuevoMonto);
               Navigator.pop(context);
             },
@@ -81,7 +83,6 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
     );
   }
 
-  // Modal simplificado para agregar cuenta (Solo Nombre y Descripción)
   void _mostrarAgregarCuentaModal() {
     final nombreController = TextEditingController();
     final subtipoController = TextEditingController();
@@ -122,7 +123,7 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
                   _cuentas.add(CuentaItem(
                     nombre: nombre,
                     subtipo: subtipo.isEmpty ? 'Cuenta física' : subtipo,
-                    monto: 0.0, // Inicia en 0 para que el usuario le dé click y lo edite al toque
+                    monto: 0.0,
                     icono: Icons.account_balance_wallet,
                   ));
                 });
@@ -157,7 +158,10 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.logout, color: AppTheme.onSurfaceVariant),
-            onPressed: () {},
+            onPressed: () async {
+              // Llamamos al servicio para cerrar sesión en Firebase
+              await AuthService().cerrarSesion();
+            },
           ),
           const SizedBox(width: 8),
         ],
@@ -168,7 +172,6 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
             child: ListView(
               padding: const EdgeInsets.all(24.0),
               children: [
-                // 1. Tarjeta Saldo del Sistema (Editable con click en el monto)
                 InkWell(
                   onTap: () {
                     _mostrarTecladoNumerico(
@@ -210,7 +213,6 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
                 ),
                 const SizedBox(height: 32),
                 
-                // Título y Botón Agregar Cuenta Simplificado
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -225,7 +227,6 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
                 ),
                 const SizedBox(height: 16),
                 
-                // Lista de Cuentas Físicas
                 ..._cuentas.asMap().entries.map((entry) {
                   int index = entry.key;
                   CuentaItem cuenta = entry.value;
@@ -238,7 +239,6 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
             ),
           ),
           
-          // Panel Inferior con Cálculos en Vivo
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
@@ -305,6 +305,15 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
                               totalFisico: _totalFisico,
                               diferencia: _diferencia,
                               cuentas: _cuentas,
+                              // 2. PASAMOS LA FUNCIÓN PARA LIMPIAR TODO TRAS GUARDAR
+                              onGuardadoExitoso: () {
+                                setState(() {
+                                  _saldoSistema = 0.0;
+                                  for (var c in _cuentas) {
+                                    c.monto = 0.0;
+                                  }
+                                });
+                              },
                             ),
                           ),
                         );
@@ -318,19 +327,9 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: AppTheme.surface,
-        selectedIndex: 0,
-        indicatorColor: AppTheme.secondaryContainer,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.point_of_sale), label: 'Caja'),
-          NavigationDestination(icon: Icon(Icons.history), label: 'Historial'),
-        ],
-      ),
     );
   }
 
-  // Tarjeta de cuenta con monto interactivo (clic para abrir teclado numérico)
   Widget _buildAccountCard(BuildContext context, CuentaItem cuenta, int index) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -361,7 +360,6 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
               ],
             ),
           ),
-          // Al hacer clic en el monto se abre el teclado numérico de edición
           InkWell(
             onTap: () {
               _mostrarTecladoNumerico(
@@ -402,4 +400,4 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
       ),
     );
   }
-} 
+}

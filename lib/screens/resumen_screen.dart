@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../theme/app_theme.dart';
-import 'caja_home_screen.dart'; // Para reconocer el modelo CuentaItem
+import 'caja_home_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../models/operacion_model.dart';
+import '../persistence/firestore_repository.dart';
 
 class ResumenScreen extends StatelessWidget {
   final double saldoSistema;
   final double totalFisico;
   final double diferencia;
   final List<CuentaItem> cuentas;
+  final bool esSoloLectura;
+  final VoidCallback? onGuardadoExitoso; // <--- Agregamos este callback
 
   const ResumenScreen({
     super.key,
@@ -15,6 +20,8 @@ class ResumenScreen extends StatelessWidget {
     required this.totalFisico,
     required this.diferencia,
     required this.cuentas,
+    this.esSoloLectura = false,
+    this.onGuardadoExitoso, // <--- Lo pedimos en el constructor
   });
 
   @override
@@ -54,6 +61,7 @@ class ResumenScreen extends StatelessWidget {
             const SizedBox(height: 24),
             _buildBreakdownSection(context, cuentas, totalFisico),
             const SizedBox(height: 32),
+            
             SizedBox(
               width: double.infinity,
               child: OutlinedButton(
@@ -68,19 +76,69 @@ class ResumenScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  // Aquí se conectará con Firestore para guardar definitivamente
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('¡Operación confirmada y lista para guardar en Firebase!')),
-                  );
-                },
-                icon: const Icon(Icons.check_circle_outline),
-                label: const Text('Confirmar y Guardar'),
+            
+            if (!esSoloLectura)
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                  // 1. Verificamos si hay un usuario logueado
+                  final user = FirebaseAuth.instance.currentUser;
+                  
+                  if (user == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Error: Debes iniciar sesión para guardar.'),
+                        backgroundColor: AppTheme.error,
+                      ),
+                    );
+                    return; // Detenemos la ejecución
+                  }
+
+                  try {
+                    // 2. Transformamos nuestras cuentas de la UI al formato de Firebase
+                    final cuentasMapeadas = cuentas.map((c) => {
+                      'nombre': c.nombre,
+                      'monto': c.monto,
+                    }).toList();
+
+                    // 3. Creamos el modelo de la operación
+                    final nuevaOperacion = OperacionModel(
+                      userId: user.uid,
+                      totalCuentas: totalFisico,
+                      saldoSistema: saldoSistema,
+                      diferencia: diferencia,
+                      timestamp: DateTime.now(),
+                      cuentas: cuentasMapeadas,
+                    );
+
+                    // 4. Lo enviamos a nuestro repositorio
+                    await FirestoreRepository().guardarOperacion(nuevaOperacion);
+
+                    // 5. Limpiamos la caja y mostramos éxito
+                    onGuardadoExitoso?.call();
+                    
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('¡Operación guardada exitosamente!')),
+                      );
+                      Navigator.pop(context);
+                    }
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Hubo un error al guardar: $e'),
+                            backgroundColor: AppTheme.error,
+                          ),
+                        );
+                      }
+                    }
+                  },
+                  icon: const Icon(Icons.check_circle_outline),
+                  label: const Text('Confirmar y Guardar'),
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -117,12 +175,14 @@ class ResumenScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.primaryContainer.withOpacity(0.1),
+              color: esSoloLectura ? AppTheme.secondary.withOpacity(0.1) : AppTheme.primaryContainer.withOpacity(0.1),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              'Pendiente de\nConfirmación',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppTheme.primaryContainer),
+              esSoloLectura ? 'Completado' : 'Pendiente de\nConfirmación',
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: esSoloLectura ? AppTheme.secondary : AppTheme.primaryContainer,
+              ),
               textAlign: TextAlign.center,
             ),
           ),
@@ -211,13 +271,14 @@ class ResumenScreen extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Desglose de Cuentas', style: Theme.of(context).textTheme.headlineSmall),
+                Expanded(
+                  child: Text('Desglose de Cuentas', style: Theme.of(context).textTheme.headlineSmall),
+                ),
                 Text('${listaCuentas.length} items ingresados', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.onSurfaceVariant)),
               ],
             ),
           ),
           const Divider(height: 1, color: AppTheme.outlineVariant),
-          // Pintar dinámicamente cada cuenta que ingresó el usuario
           ...listaCuentas.map((c) => Column(
             children: [
               _buildBreakdownItem(context, c.icono, c.nombre, c.subtipo, '\$${c.monto.toStringAsFixed(2)}'),
