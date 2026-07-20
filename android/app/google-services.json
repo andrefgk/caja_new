@@ -40,6 +40,50 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:911212508634:android:4b5366ea5ed5ae064dfce3",
+        "android_client_info": {
+          "package_name": "com.example.cajanew"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "911212508634-mfklu7dba60crqc6rodhh0n8962601ot.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.cajanew",
+            "certificate_hash": "a47e9949e02d78066a5c89d07661bff14dc503bb"
+          }
+        },
+        {
+          "client_id": "911212508634-n0h2ti1vnjbcub11ekid6t2kgcj2s398.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAKPD8xDPMlTN-iK9_XkOuHuQLJyaP8EgE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "911212508634-n0h2ti1vnjbcub11ekid6t2kgcj2s398.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "911212508634-jtq5u8q41bj3dk50rf6tp5lp9qq48rau.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.caja"
+              }
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"
