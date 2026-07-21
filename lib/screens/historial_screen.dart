@@ -24,12 +24,13 @@ class HistorialScreen extends StatelessWidget {
         backgroundColor: AppTheme.primary,
         elevation: 0,
         title: Text(
-          'Historial',
+          'Historial de Cierres',
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
         ),
+        centerTitle: true,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       // Si por alguna razón no hay usuario, mostramos un mensaje

@@ -38,19 +38,19 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
       nombre: 'BCP',
       subtipo: 'Cuenta',
       monto: 0.0,
-      icono: LucideIcons.banknote,
+      icono: LucideIcons.landmark,
     ),
     CuentaItem(
       nombre: 'Interbank',
       subtipo: 'Cuenta',
       monto: 0.0,
-      icono: LucideIcons.landmark,
+      icono: LucideIcons.creditCard,
     ),
     CuentaItem(
       nombre: 'BBVA',
       subtipo: 'Cuenta',
       monto: 0.0,
-      icono: LucideIcons.creditCard,
+      icono: LucideIcons.landmark,
     ),
     CuentaItem(
       nombre: 'Efectivo',
@@ -204,7 +204,7 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
             const Icon(LucideIcons.wallet, color: Colors.white, size: 28),
             const SizedBox(width: 12),
             Text(
-              'Dashboard',
+              'Dashboard  SuperGiros',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -464,7 +464,7 @@ class _CajaHomeScreenState extends State<CajaHomeScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Total Físico',
+                                  'Total Cuentas',
                                   style: Theme.of(context).textTheme.labelSmall,
                                 ),
                                 const SizedBox(height: 4),

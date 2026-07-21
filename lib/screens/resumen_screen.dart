@@ -35,15 +35,7 @@ class ResumenScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [AppTheme.primary, AppTheme.primary.withBlue(255)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-        ),
+        backgroundColor: AppTheme.primary,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(LucideIcons.arrowLeft, color: Colors.white),
@@ -83,9 +75,9 @@ class ResumenScreen extends StatelessWidget {
               delay: const Duration(milliseconds: 200),
               child: _buildBalanceCard(
                 context,
-                'TOTAL FÍSICO',
+                'TOTAL CUENTAS',
                 '\$${FormatUtils.number(totalFisico)}',
-                AppTheme.primaryContainer,
+                AppTheme.onSurface,
               ),
             ),
             const SizedBox(height: 16),
@@ -312,7 +304,7 @@ class ResumenScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Cierre de Caja',
+                  'Fecha Cierre',
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
