@@ -14,14 +14,15 @@ class FirestoreRepository {
   Future<void> guardarOperacion(OperacionModel operacion) async {
     await _db.collection('operations').add(operacion.toFirestore());
   }
-  
+
   // 3. Traer las operaciones del usuario logueado para la pantalla de Historial
   Future<List<Map<String, dynamic>>> obtenerHistorial(String userId) async {
-    final snapshot = await _db.collection('operations')
+    final snapshot = await _db
+        .collection('operations')
         .where('userId', isEqualTo: userId)
         .orderBy('timestamp', descending: true)
         .get();
-        
+
     return snapshot.docs.map((doc) => doc.data()).toList();
   }
 }

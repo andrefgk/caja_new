@@ -64,7 +64,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '911212508634',
     projectId: 'cajanew-a4ce6',
     storageBucket: 'cajanew-a4ce6.firebasestorage.app',
-    iosClientId: '911212508634-jtq5u8q41bj3dk50rf6tp5lp9qq48rau.apps.googleusercontent.com',
+    iosClientId:
+        '911212508634-jtq5u8q41bj3dk50rf6tp5lp9qq48rau.apps.googleusercontent.com',
     iosBundleId: 'com.example.caja',
   );
 
@@ -74,7 +75,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '911212508634',
     projectId: 'cajanew-a4ce6',
     storageBucket: 'cajanew-a4ce6.firebasestorage.app',
-    iosClientId: '911212508634-jtq5u8q41bj3dk50rf6tp5lp9qq48rau.apps.googleusercontent.com',
+    iosClientId:
+        '911212508634-jtq5u8q41bj3dk50rf6tp5lp9qq48rau.apps.googleusercontent.com',
     iosBundleId: 'com.example.caja',
   );
 
@@ -87,5 +89,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'cajanew-a4ce6.firebasestorage.app',
     measurementId: 'G-ZK9YXQKVZZ',
   );
-
 }

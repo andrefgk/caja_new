@@ -17,12 +17,12 @@ class AuthGate extends StatelessWidget {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        
+
         // Si hay datos (usuario logueado), mostramos la app principal
         if (snapshot.hasData) {
           return const MainAppShell();
         }
-        
+
         // Si no, mostramos el Login
         return const LoginScreen();
       },
